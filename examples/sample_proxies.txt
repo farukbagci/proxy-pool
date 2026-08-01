@@ -1,0 +1,21 @@
+# Example proxy list. Every address here is documentation-only and routes nowhere.
+# Run it with:  python -m proxy_pool --file examples/sample_proxies.txt --validate-only
+#
+# One proxy per line. Blank lines and '#' comments are skipped, duplicates removed.
+
+# host:port
+1.2.3.4:8080
+1.2.3.5:3128
+
+# host:port:username:password  (credentials are percent-encoded into the URL)
+1.2.3.6:8080:demo-user:demo-pass
+
+# already-qualified URLs are taken as written
+http://1.2.3.7:8080
+socks5://demo-user:demo-pass@1.2.3.8:1080
+
+# a hostname works too
+proxy-01.example.com:3128
+
+# duplicate of the first line - the pool keeps one
+1.2.3.4:8080

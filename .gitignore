@@ -1,0 +1,40 @@
+# ---- never commit these ----
+# proxy lists contain host:port:user:pass
+proxy*.txt
+*_proxy*.txt
+*proxies*.txt
+# ...except the committed example, which is fake addresses only. Without this negation the
+# file silently never uploads, and the README tells people to run it.
+!examples/sample_proxies.txt
+.env
+*.pem
+*.key
+
+# saved pool state (hashes only, but still not repo material)
+pool_state*.json
+proxy_state*.json
+*.state.json
+
+# browser profiles carry cookies and session storage
+chrome-profile/
+
+# data
+*.jsonl
+!*sample*.jsonl
+*.csv
+output/
+logs/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

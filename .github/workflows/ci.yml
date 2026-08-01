@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Byte-compile
+        run: python -m compileall -q proxy_pool.py tests
+
+      - name: Import with no third-party packages installed
+        run: python -c "import proxy_pool; print(proxy_pool.__version__)"
+
+      - name: Run tests
+        run: python -m pytest tests/ -q
+
+      - name: CLI smoke test - the shipped example must validate
+        run: |
+          set -euo pipefail
+          python -m proxy_pool --file examples/sample_proxies.txt --validate-only
+          python -m proxy_pool --version
+
+      - name: CLI smoke test - documented exit codes
+        run: |
+          printf '# nothing usable\ngarbage\n' > /tmp/empty.txt
+          python -m proxy_pool --file /tmp/empty.txt --validate-only && code=0 || code=$?
+          test "$code" -eq 1 || { echo "expected exit 1 for an unusable list, got $code"; exit 1; }
+          python -m proxy_pool --file /tmp/missing.txt --validate-only && code=0 || code=$?
+          test "$code" -eq 2 || { echo "expected exit 2 for a missing file, got $code"; exit 1; }
